@@ -4,7 +4,7 @@
 
 MADANG starts with **Dapur Mba Yuna** as the pilot seller and is designed so later iterations can support multiple sellers.
 
-> **Prototype only:** This repository currently includes a static development landing page and planning documents. It does not accept real orders, payments, or personal data.
+> **Prototype only:** The proposed frontend preview includes menu search, category filters, and a simulated cart. It does not accept real orders, payments, or personal data.
 
 ## Confirmed MVP scope
 - Pre-order cutoff **07.30 WIB (Asia/Jakarta)**; late orders roll to the next available production day.
@@ -22,16 +22,17 @@ The proposed starter is **Next.js + TypeScript**. It is a technical starting poi
 Requires Node.js compatible with Next.js 16 (>=20.9).
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The starter is static only. Run `npm run typecheck` and `npm run build` after dependency installation. A verified lockfile and CI will be added in the next approved task.
+Open `http://localhost:3000`. The starter is static only. Run `npm run typecheck` and `npm run build` after dependency installation. A committed `package-lock.json` and GitHub Actions checks make frontend dependency installation reproducible.
 
 ## Documentation
 - [Architecture & safety boundaries](docs/architecture.md)
 - [Initial product backlog](docs/backlog.md)
 - [Design audit scope](docs/design-audit.md)
+- [Food-first frontend V1 scope and limitations](docs/home-v1.md)
 - [Contributing & approval rules](CONTRIBUTING.md)
 
 ## Source design
