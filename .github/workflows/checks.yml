@@ -21,16 +21,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      # One-off lockfile handoff: plain dependency metadata, no credentials.
-      - name: Print lockfile for repository commit handoff
-        run: |
-          echo 'MADANG_LOCKFILE_B64_START'
-          base64 -w0 package-lock.json
-          echo
-          echo 'MADANG_LOCKFILE_B64_END'
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Unit tests
         run: npm test
@@ -40,11 +32,3 @@ jobs:
 
       - name: Production build
         run: npm run build
-
-      - name: Save generated lockfile for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-package-lock
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 3
