@@ -31,7 +31,7 @@ export default function HomePage() {
           <a className="brand" href="#beranda" aria-label="MADANG — kembali ke beranda">
             <img
               className="brand-mark"
-              src="https://dev-madang-dapurmbayuna.pantheonsite.io/wp-content/uploads/2026/11/logo-madang.png"
+              src="/logo-madang.png"
               alt=""
             />
             <span>MADANG<span className="brand-stop">.</span></span>
@@ -90,7 +90,7 @@ export default function HomePage() {
             <strong>Cita Rasa Khas Rumahan</strong>
             <p>Fresh dibuat harian, langsung pickup di area kampus.</p>
           </div>
-          <a href="#dapur" className="banner-link">Kenali Dapurnya <span aria-hidden="true">↗</span></a>
+          <a href="#dapur" className="banner-link">Kenali Dapurnya <span aria-hidden="true">→</span></a>
         </section>
 
         <section id="menu" className="menu-section" aria-labelledby="menu-heading">
