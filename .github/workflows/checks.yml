@@ -2,7 +2,7 @@ name: Foundation checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, setup/madang-foundation]
   workflow_dispatch:
 
 permissions:
@@ -21,8 +21,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: npm test
 
       - name: TypeScript check
         run: npm run typecheck
