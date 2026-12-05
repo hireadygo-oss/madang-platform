@@ -21,6 +21,12 @@ export function formatRupiah(amount) {
   return "Rp " + new Intl.NumberFormat("id-ID").format(amount);
 }
 
+/**
+ * @param {MenuItem[]} items
+ * @param {string} category
+ * @param {string} search
+ * @returns {MenuItem[]}
+ */
 export function filterMenuItems(items, category = "Semua", search = "") {
   const q = search.trim().toLocaleLowerCase("id-ID");
   return items.filter((item) => {
