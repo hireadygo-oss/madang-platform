@@ -837,6 +837,8 @@ h3 {
   }
   .top-nav a {
     min-height: 48px;
+    min-width: 44px;
+    justify-content: center;
     font-size: 12px;
   }
   .hero {
@@ -1033,3 +1035,33 @@ h3 {
 .seller-order h2 {font-size:20px;}.seller-order p,.seller-order ul {margin-block:8px;}.seller-order .primary-button {margin-top:12px;}
 .secondary-button {min-height:44px;border:1px solid var(--color-border);border-radius:8px;background:white;padding:8px 14px;color:var(--color-ink);font-weight:650;}
 @media(max-width:600px){.checkout-panel{padding:24px 18px}.seller-order>header{align-items:start;flex-direction:column}.seller-page>header{align-items:start}.top-nav a{font-size:11px}}
+/* Guest usability journey */
+.demo-hero-note { margin: 10px 0 22px; max-width: 52ch; font-size: 15px; }
+.search-wrap a { display: grid; place-items: center; min-height: 44px; padding: 0 18px; border-radius: 6px; background: var(--color-tint); color: var(--color-brand); font-weight: 700; }
+.food-card .add-button { width: 100%; margin-top: 16px; font-size: 14px; }
+.demo-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgb(31 26 23 / 60%); }
+.demo-sheet { position: relative; width: min(100%, 580px); max-height: min(92dvh, 900px); overflow-y: auto; background: var(--color-page); border-radius: 20px 20px 0 0; padding: 24px; box-shadow: 0 14px 50px rgb(31 26 23 / 20%); }
+.demo-sheet > p { margin: 10px 0; }
+.demo-sheet > strong { display: block; margin-top: 12px; font-size: 20px; }
+.demo-sheet h2 { padding-right: 46px; }
+.demo-close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 1px solid var(--color-border); border-radius: 10px; background: white; font-size: 26px; z-index: 1; }
+.demo-detail-photo { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
+.demo-extras { display: grid; gap: 10px; border: 1px solid var(--color-border); border-radius: 12px; margin: 20px 0; padding: 14px; }
+.demo-extras legend { font-weight: 700; padding: 0 6px; }
+.demo-extras label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.demo-extras input { width: 20px; height: 20px; accent-color: var(--color-brand); }
+.demo-sheet-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; border-top: 1px solid var(--color-border); padding-top: 18px; margin-top: 22px; }
+.demo-sheet .secondary-button { margin-top: 12px; }
+.demo-sheet .primary-button:disabled { opacity: .55; cursor: not-allowed; }
+.demo-cart-list { display: grid; gap: 0; margin-top: 14px; }
+.demo-cart-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--color-border); }
+.demo-cart-row > div:first-child { display: grid; gap: 4px; min-width: 150px; }
+.demo-cart-row small { color: var(--color-muted); }
+.demo-remove { min-height: 44px; border: none; background: transparent; color: var(--color-brand); text-decoration: underline; font-weight: 700; }
+.demo-checkout-form { display: grid; gap: 18px; margin-top: 22px; }
+.demo-checkout-form label { display: grid; gap: 7px; font-weight: 700; }
+.demo-checkout-form input,.demo-checkout-form select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: white; color: var(--color-ink); font-size: 16px; }
+.demo-success { padding: 18px; border: 1px solid var(--cream-200); border-radius: 12px; background: var(--color-tint); font-weight: 700; }
+.demo-sheet > .primary-button { margin-top: 18px; }
+@media (min-width: 700px) { .demo-backdrop { align-items: center; padding: 20px; } .demo-sheet { border-radius: 18px; } }
+@media (max-width: 600px) { .demo-sheet { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); } .demo-detail-photo { height: 180px; } .demo-sheet-footer .primary-button { width: 100%; } .demo-cart-row { align-items: start; } .demo-hero-note { font-size: 14px; } .search-wrap a { padding: 0 12px; } .intro-banner a { grid-column: 2 / -1; font-size: 13px; justify-self: start; } }

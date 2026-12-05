@@ -1,3 +1,30 @@
-"use client";
-import {useState} from 'react';
-export default function SellerLogin(){const [error,setError]=useState(''),[busy,setBusy]=useState(false);async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError('');const f=new FormData(e.currentTarget);const r=await fetch('/api/seller/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.get('email'),password:f.get('password')})});const d=await r.json();setBusy(false);if(r.ok)location.href='/seller/orders';else setError(d.error||'Login gagal.')}return <main className="container content seller-login"><p className="section-kicker">DAPUR MBA YUNA</p><h1>Dashboard penjual</h1><p>Masuk dengan akun penjual yang sudah diotorisasi.</p><form onSubmit={submit}><label>Email<input name="email" type="email" autoComplete="username" required/></label><label>Password<input name="password" type="password" autoComplete="current-password" required/></label>{error&&<p role="alert">{error}</p>}<button className="primary-button" disabled={busy}>{busy?'Memeriksa…':'Masuk'}</button></form></main>}
+import { redirect } from "next/navigation";
+import SellerLoginForm from "./SellerLoginForm";
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+export default async function SellerLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+
+  // Scrub credentials left by an older GET submission before rendering the form.
+  if (
+    Object.prototype.hasOwnProperty.call(params, "email") ||
+    Object.prototype.hasOwnProperty.call(params, "password")
+  ) {
+    redirect("/seller/login");
+  }
+
+  const error = Array.isArray(params.error) ? params.error[0] : params.error;
+  const initialError =
+    error === "invalid"
+      ? "Akun ini tidak berwenang sebagai penjual."
+      : error === "unavailable"
+        ? "Login belum tersedia. Coba lagi sebentar."
+        : "";
+
+  return <SellerLoginForm initialError={initialError} />;
+}

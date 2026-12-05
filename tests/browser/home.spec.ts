@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/mvp", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /Buka keranjang/ }).waitFor();
 });
 
@@ -63,7 +63,7 @@ test("cart quantities and subtotal stay correct across filters and removal", asy
     .getByRole("button", { name: "Tambahkan Perkedel ke keranjang simulasi" })
     .click();
   await page
-    .getByRole("button", { name: /Buka keranjang simulasi, 2 item/ })
+    .getByRole("button", { name: /Buka keranjang, 2 item/ })
     .click();
   await expect(page.locator(".cart-total")).toContainText("Rp 10.000");
   await page
