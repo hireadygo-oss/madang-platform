@@ -8,12 +8,14 @@ export function CartDialog({
   quantities,
   onAdd,
   onRemove,
+  onCheckout,
 }: {
   open: boolean;
   onClose: () => void;
   quantities: Record<string, number>;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  onCheckout: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const selectedItems = menuItems.filter(
@@ -122,9 +124,8 @@ export function CartDialog({
             Tidak ada checkout, reservasi stok, atau pembayaran pada simulasi
             ini.
           </p>
-          <button type="button" onClick={onClose} className="primary-button">
-            Lanjut Jelajah Menu <span aria-hidden="true">→</span>
-          </button>
+          <button type="button" onClick={onClose} className="secondary-button">Lanjut Jelajah Menu</button>
+          <button type="button" onClick={onCheckout} className="primary-button" disabled={selectedItems.length === 0}>Lanjut Checkout <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </dialog>

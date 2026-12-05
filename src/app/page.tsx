@@ -5,12 +5,14 @@ import { categories, filterMenuItems, menuItems } from "@/lib/catalog";
 import { Icon } from "@/components/Icon";
 import { FoodCard } from "@/components/FoodCard";
 import { CartDialog } from "@/components/CartDialog";
+import { CheckoutDialog } from "@/components/CheckoutDialog";
 
 export default function HomePage() {
   const [category, setCategory] = useState("Semua");
   const [search, setSearch] = useState("");
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const visibleItems = useMemo(
     () => filterMenuItems(menuItems, category, search),
@@ -64,13 +66,13 @@ export default function HomePage() {
           <nav className="top-nav" aria-label="Navigasi utama">
             <a href="#menu">Jelajah Menu</a>
             <a href="#dapur">Kenali Dapur</a>
-            <a href="#cara-pesan">Cara Pesan</a>
+            <a href="#cara-pesan">Cara Pesan</a><a href="/seller/login">Penjual</a>
           </nav>
           <button
             className="cart-top"
             type="button"
             onClick={() => setCartOpen(true)}
-            aria-label={`Buka keranjang simulasi, ${cartCount} item`}
+            aria-label={`Buka keranjang, ${cartCount} item`}
           >
             <Icon name="bag" />
             <span className="cart-label">Keranjang</span>
@@ -277,7 +279,9 @@ export default function HomePage() {
         quantities={quantities}
         onAdd={addItem}
         onRemove={removeItem}
+        onCheckout={() => { setCartOpen(false); setCheckoutOpen(true); }}
       />
+      <CheckoutDialog open={checkoutOpen} onClose={() => setCheckoutOpen(false)} quantities={quantities} onSuccess={(number, token) => { window.location.href = `/order/${number}?token=${encodeURIComponent(token)}`; }} />
     </>
   );
 }
