@@ -16,6 +16,24 @@ function rowPrice(row: Row) {
   return (row.item.price + extras.filter((extra) => row.addons.includes(extra.id)).reduce((sum, extra) => sum + extra.price, 0)) * row.quantity;
 }
 
+const navStatusCopy = {
+  posting: {
+    kicker: "POSTING",
+    title: "Fitur Review Masih Dikembangkan.",
+    description: "Saat ini kamu bisa mencoba alur jelajah menu dan simulasi pemesanan Dapur Mba Yuna terlebih dahulu.",
+  },
+  tersimpan: {
+    kicker: "TERSIMPAN",
+    title: "Fitur Tersimpan Masih Dikembangkan.",
+    description: "Simpan dapur dan menu favorit akan hadir pada pengembangan berikutnya.",
+  },
+  profil: {
+    kicker: "PROFIL",
+    title: "Fitur Profil Masih Dikembangkan.",
+    description: "Pada tahap usability demo ini, seluruh alur berjalan dalam mode tamu tanpa login.",
+  },
+} as const;
+
 export function UsabilityDemo() {
   const [category, setCategory] = useState("Semua");
   const [search, setSearch] = useState("");
@@ -24,6 +42,8 @@ export function UsabilityDemo() {
   const [detailQty, setDetailQty] = useState(1);
   const [detailExtras, setDetailExtras] = useState<string[]>([]);
   const [step, setStep] = useState<"browse" | "cart" | "checkout" | "done">("browse");
+  const [activeNav, setActiveNav] = useState<"beranda" | "jelajah">("beranda");
+  const [navStatus, setNavStatus] = useState<keyof typeof navStatusCopy | null>(null);
   const [nickname, setNickname] = useState("");
   const [pickup, setPickup] = useState("");
   const [notice, setNotice] = useState("");
@@ -32,7 +52,7 @@ export function UsabilityDemo() {
   const pendingDetailPopRef = useRef(false);
   const queuedStepRef = useRef<"browse" | "cart" | "checkout" | "done" | null>(null);
   const popFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isSheetOpen = Boolean(detail) || step !== "browse";
+  const isSheetOpen = Boolean(detail) || step !== "browse" || Boolean(navStatus);
   const visible = useMemo(() => filterMenuItems(menuItems, category, search), [category, search]);
   const count = rows.reduce((sum, row) => sum + row.quantity, 0);
   const total = rows.reduce((sum, row) => sum + rowPrice(row), 0);
@@ -147,6 +167,8 @@ export function UsabilityDemo() {
       if (event.key !== "Escape") return;
       if (detail) {
         closeDetail();
+      } else if (navStatus) {
+        setNavStatus(null);
       } else if (step === "checkout") {
         navigate("cart");
       } else if (step !== "browse") {
@@ -155,7 +177,7 @@ export function UsabilityDemo() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isSheetOpen, detail, step]);
+  }, [isSheetOpen, detail, step, navStatus]);
 
   function addToCart() {
     if (!detail) return;
@@ -182,34 +204,78 @@ export function UsabilityDemo() {
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     searchInputRef.current?.blur();
+    setActiveNav("jelajah");
     const menuHeading = document.getElementById("menu-heading");
     menuHeading?.scrollIntoView({ behavior: "smooth", block: "start" });
     menuHeading?.focus({ preventScroll: true });
   }
+  function selectNav(target: "beranda" | "jelajah" | keyof typeof navStatusCopy) {
+    if (target === "beranda") {
+      setNavStatus(null);
+      setActiveNav("beranda");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (target === "jelajah") {
+      setNavStatus(null);
+      setActiveNav("jelajah");
+      document.getElementById("menu")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    setNavStatus(target);
+  }
 
   return <>
     <a className="skip-link" href="#menu">Langsung ke menu</a>
-    <header className="site-header" id="beranda"><div className="container header-content">
-      <a className="brand" href="#beranda" aria-label="MADANG — kembali ke beranda"><img className="brand-mark" src="/logo-madang.png" width="56" height="56" alt="" /><span>MADANG<span className="brand-stop">.</span></span></a>
-      <nav className="top-nav" aria-label="Navigasi utama"><a href="#menu">Jelajah Menu</a><a href="#dapur">Kenali Dapur</a><a href="#cara-pesan">Cara Pesan</a></nav>
+    <header className="site-header v2-header" id="beranda"><div className="container header-content">
+      <a className="brand" href="#beranda" onClick={() => setActiveNav("beranda")} aria-label="MADANG — kembali ke beranda"><img className="brand-mark" src="/logo-madang.png" width="56" height="56" alt="" /><span>MADANG<span className="brand-stop">.</span></span></a>
+      <nav className="top-nav" aria-label="Navigasi utama">
+        <button type="button" className="top-nav-item" aria-current={activeNav === "beranda" && !navStatus ? "page" : undefined} onClick={() => selectNav("beranda")}>Beranda</button>
+        <button type="button" className="top-nav-item" aria-current={activeNav === "jelajah" && !navStatus ? "page" : undefined} onClick={() => selectNav("jelajah")}>Jelajah</button>
+        <button type="button" className="top-nav-item" onClick={() => selectNav("posting")}>Posting (+)</button>
+        <button type="button" className="top-nav-item" onClick={() => selectNav("tersimpan")}>Tersimpan</button>
+        <button type="button" className="top-nav-item" onClick={() => selectNav("profil")}>Profil</button>
+      </nav>
       <button className="cart-top" type="button" onClick={() => navigate("cart")} aria-label={`Buka keranjang, ${count} item`}><Icon name="bag"/><span className="cart-label">Keranjang</span><span className="cart-count">{count}</span></button>
     </div></header>
     <main>
-      <section className="hero"><div className="container"><p className="hero-eyebrow">Hai, sudah waktunya makan.</p><h1>Lagi cari makanan apa hari ini?</h1><p className="demo-hero-note">Coba pesan menu Dapur Mba Yuna. Semua langkah di sini hanya simulasi.</p>
-        <div className="discovery-controls"><form className="search-wrap" role="search" onSubmit={handleSearchSubmit}><Icon name="search"/><label className="sr-only" htmlFor="menu-search">Cari makanan</label><input ref={searchInputRef} id="menu-search" type="search" enterKeyHint="search" autoComplete="off" placeholder="Cari nasi uduk, lontong sayur…" value={search} onChange={(event) => setSearch(event.target.value)} /><button type="submit">Cari</button></form>
-          <div className="category-pills" role="group" aria-label="Kategori makanan">{categories.map((option) => <button key={option} type="button" className="category-pill" aria-pressed={category === option} onClick={() => setCategory(option)}>{option}</button>)}</div>
-        </div></div></section>
-      <div className="container content"><section className="intro-banner" aria-label="Informasi dapur"><Icon name="bowl"/><div><strong>Cita rasa khas rumahan</strong><p>Kenali menu dan cerita dari Dapur Mba Yuna.</p></div><a href="#dapur">Kenali Dapurnya →</a></section>
-        <section className="menu-section" id="menu" aria-labelledby="menu-heading"><div className="section-heading"><div><p className="section-kicker">PILIHAN DARI DAPUR RUMAH</p><h2 id="menu-heading" tabIndex={-1}>Mau makan apa?</h2><p>Nasi, lauk, sampai teman makan. Pilih yang kamu suka.</p></div><span className="menu-counter" role="status">{visible.length} menu</span></div>
+      <div className="v2-stage">
+        <section className="hero v2-hero" aria-labelledby="v2-hero-heading">
+          <div className="container v2-hero-grid">
+            <h1 id="v2-hero-heading">Perkenalkan dapur pertama kami.</h1>
+            <article className="featured-kitchen-card" id="dapur" aria-labelledby="featured-kitchen-heading">
+              <div className="featured-kitchen-cover"><img src="/menu/nasi-uduk.png" alt="Hidangan rumahan Dapur Mba Yuna" width="477" height="264" /></div>
+              <div className="featured-kitchen-body">
+                <p className="featured-kitchen-location"><Icon name="mapPin" /><span>Pradita University</span></p>
+                <h2 id="featured-kitchen-heading">Dapur Mba Yuna</h2>
+                <p className="featured-kitchen-description">Aneka masakan rumahan yang bisa kamu pesan untuk diambil di kampus.</p>
+                <a className="primary-button featured-kitchen-cta" href="#menu" onClick={() => setActiveNav("jelajah")}>Lihat Dapur &amp; Menu</a>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+      <div className="container content v2-content">
+        <section className="menu-section v2-menu-section" id="menu" aria-labelledby="menu-heading">
+          <div className="v2-menu-header"><h2 id="menu-heading" tabIndex={-1}>Mau makan apa?</h2><span className="menu-counter" role="status">{visible.length} menu</span></div>
+          <div className="menu-discovery"><form className="search-wrap menu-search-wrap" role="search" onSubmit={handleSearchSubmit}><Icon name="search"/><label className="sr-only" htmlFor="menu-search">Cari makanan</label><input ref={searchInputRef} id="menu-search" type="search" enterKeyHint="search" autoComplete="off" placeholder="Cari nasi uduk, lontong sayur…" value={search} onChange={(event) => setSearch(event.target.value)} /><button type="submit">Cari</button></form>
+            <div className="category-pills menu-category-pills" role="group" aria-label="Kategori makanan">{categories.map((option) => <button key={option} type="button" className="category-pill" aria-pressed={category === option} onClick={() => setCategory(option)}>{option}</button>)}</div>
+          </div>
           <div className="menu-grid">{visible.map((item) => <article className="food-card" key={item.id}><div className="food-photo"><img src={item.image} alt={item.name} width="477" height="264" /></div><div className="food-card-body"><p className="food-type">{item.category}</p><h3>{item.name}</h3><strong className="food-price">{formatRupiah(item.price)} <span>/ porsi</span></strong><p className="food-description">{item.description}</p><button className="add-button" type="button" onClick={() => showDetail(item)}>Lihat detail dan pilih</button></div></article>)}</div>
           {visible.length === 0 && <div className="no-results"><h3>Belum ketemu menunya</h3><p>Coba kata kunci atau kategori lain.</p><button className="primary-button" onClick={() => { setSearch(""); setCategory("Semua"); }}>Tampilkan semua menu</button></div>}
           <p className="preview-disclaimer">Katalog dan harga untuk pengujian. Tidak ada pesanan nyata.</p>
         </section>
-        <section className="kitchen-section" id="dapur"><div className="kitchen-photo"><img src="/menu/nasi-uduk.png" alt="Nasi uduk Dapur Mba Yuna" width="477" height="264" /></div><div className="kitchen-copy"><p className="section-kicker">DAPUR DI MADANG</p><h2>Dapur Mba Yuna</h2><p>Menu rumahan untuk menemani hari kuliahmu. Pilih nasi, lauk, dan pelengkap sesuai selera.</p><a className="kitchen-button" href="#menu">Jelajahi menu dapur →</a></div></section>
         <section className="how-section" id="cara-pesan"><div className="how-intro"><p className="section-kicker">COBA ALURNYA</p><h2>Pilih. Atur. Selesai.</h2><p>Pilih menu, atur jumlah, lalu selesaikan simulasi. Tidak ada pembayaran.</p></div><ol className="how-steps"><li><span>01</span><div><h3>Temukan menu</h3><p>Cari makanan atau pilih kategori.</p></div></li><li><span>02</span><div><h3>Atur pesanan</h3><p>Pilih tambahan dan jumlah.</p></div></li><li><span>03</span><div><h3>Selesaikan simulasi</h3><p>Lanjutkan ke kuesioner pengalaman.</p></div></li></ol></section>
       </div>
     </main>
-    <footer className={`site-footer${count > 0 ? " has-sticky-cart" : ""}`}><div className="container footer-inner"><strong>MADANG.</strong><p>Makanan rumahan, dekat dengan harimu.</p><span>Simulasi · Tidak menerima pesanan nyata</span></div></footer>
+    <footer className={`site-footer has-bottom-nav${count > 0 ? " has-sticky-cart" : ""}`}><div className="container footer-inner"><strong>MADANG.</strong><p>Makanan rumahan, dekat dengan harimu.</p><span>Simulasi · Tidak menerima pesanan nyata</span></div></footer>
+    <nav className="bottom-nav" aria-label="Navigasi bawah">
+      <button type="button" className="bottom-nav-item" aria-current={activeNav === "beranda" && !navStatus ? "page" : undefined} onClick={() => selectNav("beranda")}><Icon name="home" /><span>Beranda</span></button>
+      <button type="button" className="bottom-nav-item" aria-current={activeNav === "jelajah" && !navStatus ? "page" : undefined} onClick={() => selectNav("jelajah")}><Icon name="compass" /><span>Jelajah</span></button>
+      <button type="button" className="bottom-nav-item bottom-nav-post" aria-label="Posting (+)" aria-expanded={navStatus === "posting"} onClick={() => selectNav("posting")}><Icon name="plusCircle" /><span>Posting</span></button>
+      <button type="button" className="bottom-nav-item" aria-expanded={navStatus === "tersimpan"} onClick={() => selectNav("tersimpan")}><Icon name="bookmark" /><span>Tersimpan</span></button>
+      <button type="button" className="bottom-nav-item" aria-expanded={navStatus === "profil"} onClick={() => selectNav("profil")}><Icon name="user" /><span>Profil</span></button>
+    </nav>
     <div className="sr-only" role="status" aria-live="polite">{notice}</div>
     {toast && !isSheetOpen && <div className="demo-toast" aria-hidden="true">{toast}</div>}
     {count > 0 && !isSheetOpen && (
@@ -220,6 +286,7 @@ export function UsabilityDemo() {
         </button>
       </div>
     )}
+    {navStatus && <div className="demo-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setNavStatus(null); }}><section className="demo-sheet" role="dialog" aria-modal="true" aria-labelledby="nav-status-title"><button className="demo-close" type="button" onClick={() => setNavStatus(null)} aria-label="Tutup">×</button><p className="section-kicker">{navStatusCopy[navStatus].kicker}</p><h2 id="nav-status-title">{navStatusCopy[navStatus].title}</h2><p>{navStatusCopy[navStatus].description}</p><button className="primary-button" type="button" onClick={() => setNavStatus(null)}>Mengerti</button></section></div>}
     {detail && <div className="demo-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDetail(); }}><section className="demo-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="demo-close" type="button" onClick={closeDetail} aria-label="Kembali ke menu">×</button><img className="demo-detail-photo" src={detail.image} alt={detail.name} width="477" height="264" /><p className="section-kicker">{detail.category}</p><h2 id="detail-title">{detail.name}</h2><p>{detail.description}</p><strong>{formatRupiah(detail.price)} / porsi</strong>{detail.category === "Makanan Berat" && <fieldset className="demo-extras"><legend>Pilihan tambahan</legend>{extras.map((extra) => <label key={extra.id}><input type="checkbox" checked={detailExtras.includes(extra.id)} onChange={(event) => setDetailExtras((current) => event.target.checked ? [...current, extra.id] : current.filter((id) => id !== extra.id))}/>{extra.label} + {formatRupiah(extra.price)}</label>)}</fieldset>}<div className="demo-sheet-footer"><div className="qty-controls"><button type="button" aria-label="Kurangi jumlah" onClick={() => setDetailQty((qty) => Math.max(1, qty - 1))}>−</button><span>{detailQty}</span><button type="button" aria-label="Tambah jumlah" onClick={() => setDetailQty((qty) => qty + 1)}>+</button></div><button className="primary-button" type="button" onClick={addToCart}>Tambah · {formatRupiah(detailTotal)}</button></div></section></div>}
     {step !== "browse" && <div className="demo-backdrop"><section className="demo-sheet" role="dialog" aria-modal="true" aria-labelledby="step-title"><button className="demo-close" type="button" onClick={() => navigate(step === "checkout" ? "cart" : "browse")} aria-label="Kembali">×</button>
       {step === "cart" && <><p className="section-kicker">SIMULASI PESANAN</p><h2 id="step-title">Keranjang kamu</h2>{rows.length === 0 ? <div className="cart-empty"><h3>Keranjang masih kosong</h3><p>Kembali ke menu untuk memilih makanan.</p></div> : <div className="demo-cart-list">{rows.map((row) => <div className="demo-cart-row" key={row.key}><div><strong>{row.item.name}</strong><small>{row.addons.length ? extras.filter((extra) => row.addons.includes(extra.id)).map((extra) => extra.label).join(", ") : "Tanpa tambahan"}</small><span>{formatRupiah(rowPrice(row))}</span></div><div className="qty-controls"><button type="button" aria-label={`Kurangi ${row.item.name}`} onClick={() => changeQuantity(row.key, -1)}>−</button><span>{row.quantity}</span><button type="button" aria-label={`Tambah ${row.item.name}`} onClick={() => changeQuantity(row.key, 1)}>+</button></div><button type="button" className="demo-remove" onClick={() => setRows((current) => current.filter((entry) => entry.key !== row.key))}>Hapus</button></div>)}</div>}<div className="demo-sheet-footer"><strong>Total {formatRupiah(total)}</strong><button className="primary-button" type="button" disabled={rows.length === 0} onClick={() => navigate("checkout")}>Lanjut checkout</button></div><button className="secondary-button" type="button" onClick={() => navigate("browse")}>Kembali ke menu</button></>}
