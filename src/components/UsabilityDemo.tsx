@@ -43,6 +43,7 @@ export function UsabilityDemo() {
   const [navStatus, setNavStatus] = useState<"posting" | "tersimpan" | "profil" | null>(null);
   const [nickname, setNickname] = useState("");
   const [pickup, setPickup] = useState("");
+  const [orderPhase, setOrderPhase] = useState<"processing" | "ready">("processing");
   const [notice, setNotice] = useState("");
   const [toast, setToast] = useState("");
   const [kitchenOpen, setKitchenOpen] = useState(false);
@@ -66,6 +67,8 @@ export function UsabilityDemo() {
   const eligibleProducts = completedOrders.flatMap((order) => order.items.map((row) => ({ order, item: row.item })));
   const savedItems = menuItems.filter((item: Menu) => savedIds.includes(item.id));
   const orderedProductIds = new Set(eligibleProducts.map(({ item }) => item.id));
+  const latestOrder = completedOrders[completedOrders.length - 1];
+  const pickupLabel = pickup || "Titik pickup kampus";
 
 
   useEffect(() => {
@@ -127,6 +130,12 @@ export function UsabilityDemo() {
       window.scrollTo({ top: scrollY, behavior: "instant" });
     };
   }, [isSheetOpen]);
+
+  useEffect(() => {
+    if (step !== "done" || orderPhase !== "processing") return;
+    const timer = window.setTimeout(() => setOrderPhase("ready"), 3000);
+    return () => window.clearTimeout(timer);
+  }, [step, orderPhase]);
 
   useEffect(() => {
     if (!toast) return;
@@ -209,8 +218,14 @@ export function UsabilityDemo() {
     event.preventDefault();
     if (!nickname.trim() || !pickup || rows.length === 0) return;
     setCompletedOrders((current) => [...current, { id: `demo-order-${Date.now()}`, items: rows.map((row) => ({ ...row, addons: [...row.addons] })) }]);
+    setOrderPhase("processing");
     navigate("done");
     setNotice("Simulasi selesai. Tidak ada pesanan atau pembayaran sungguhan.");
+  }
+  function goToMenu() {
+    setKitchenOpen(false);
+    setActiveNav("jelajah");
+    window.setTimeout(() => document.getElementById("menu-heading")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   }
   function toggleSaved(itemId: string) {
     setSavedIds((current) => current.includes(itemId) ? current.filter((id) => id !== itemId) : [...current, itemId]);
@@ -289,7 +304,7 @@ export function UsabilityDemo() {
                 <p className="featured-kitchen-location"><Icon name="mapPin" /><span>Pradita University</span></p>
                 <h2 id="featured-kitchen-heading">Dapur Mba Yuna</h2>
                 <p className="featured-kitchen-description">Mba Yuna adalah penjual pertama kami.</p>
-                <button className="primary-button featured-kitchen-cta" type="button" onClick={() => setKitchenOpen(true)}>Lihat Dapur &amp; Menu</button>
+                <button className="primary-button featured-kitchen-cta" type="button" onClick={goToMenu}>Lihat Dapur &amp; Menu</button>
               </div>
             </article>
           </div>
@@ -334,7 +349,7 @@ export function UsabilityDemo() {
     {step !== "browse" && <div className="demo-backdrop"><section className="demo-sheet" role="dialog" aria-modal="true" aria-labelledby="step-title"><button className="demo-close" type="button" onClick={() => navigate(step === "checkout" ? "cart" : "browse")} aria-label="Kembali">×</button>
       {step === "cart" && <><p className="section-kicker">SIMULASI PESANAN</p><h2 id="step-title">Keranjang kamu</h2>{rows.length === 0 ? <div className="cart-empty"><h3>Keranjang masih kosong</h3><p>Kembali ke menu untuk memilih makanan.</p></div> : <div className="demo-cart-list">{rows.map((row) => <div className="demo-cart-row" key={row.key}><div><strong>{row.item.name}</strong><small>{row.addons.length ? extras.filter((extra) => row.addons.includes(extra.id)).map((extra) => extra.label).join(", ") : "Tanpa tambahan"}</small><span>{formatRupiah(rowPrice(row))}</span></div><div className="qty-controls"><button type="button" aria-label={`Kurangi ${row.item.name}`} onClick={() => changeQuantity(row.key, -1)}>−</button><span>{row.quantity}</span><button type="button" aria-label={`Tambah ${row.item.name}`} onClick={() => changeQuantity(row.key, 1)}>+</button></div><button type="button" className="demo-remove" onClick={() => setRows((current) => current.filter((entry) => entry.key !== row.key))}>Hapus</button></div>)}</div>}<div className="demo-sheet-footer"><strong>Total {formatRupiah(total)}</strong><button className="primary-button" type="button" disabled={rows.length === 0} onClick={() => navigate("checkout")}>Lanjut checkout</button></div><button className="secondary-button" type="button" onClick={() => navigate("browse")}>Kembali ke menu</button></>}
       {step === "checkout" && <><p className="section-kicker">LANGKAH TERAKHIR</p><h2 id="step-title">Checkout simulasi</h2><p>Hanya nama panggilan dan lokasi pickup. Tidak ada pesanan atau pembayaran sungguhan.</p><form className="demo-checkout-form" onSubmit={complete}><label>Nama panggilan<input name="nickname" value={nickname} onChange={(event) => setNickname(event.target.value)} required minLength={2} maxLength={30} autoComplete="off" /></label><label>Lokasi pickup<select name="pickup" value={pickup} onChange={(event) => setPickup(event.target.value)} required><option value="">Pilih lokasi</option><option>Lobby utama</option><option>Kantin kampus</option><option>Area parkir</option></select></label><div className="demo-sheet-footer"><strong>Total simulasi {formatRupiah(total)}</strong><button className="primary-button" type="submit">Selesaikan simulasi</button></div></form><button className="secondary-button" type="button" onClick={() => navigate("cart")}>Kembali ke keranjang</button></>}
-      {step === "done" && <><p className="section-kicker">SELESAI</p><h2 id="step-title">Terima kasih sudah mencoba MADANG</h2><p className="demo-success" role="status">Simulasi selesai. Tidak ada pesanan atau pembayaran sungguhan.</p><p>Bagikan pengalamanmu melalui kuesioner singkat.</p><a className="primary-button" href={surveyUrl} target="_blank" rel="noopener noreferrer">Isi Kuesioner</a><button className="secondary-button" type="button" onClick={() => { setRows([]); navigate("browse"); }}>Kembali ke beranda</button></>}
+      {step === "done" && <><p className="section-kicker">STATUS PESANAN</p><h2 id="step-title">{orderPhase === "processing" ? "Pesanan sedang disiapkan" : "Pesanan siap diambil"}</h2><div className="order-progress" role="status"><div className={orderPhase === "processing" ? "is-active" : "is-done"}><span>✓</span><b>Pesanan diterima</b></div><div className={orderPhase === "processing" ? "is-active" : "is-done"}><span>{orderPhase === "processing" ? "●" : "✓"}</span><b>Sedang disiapkan</b></div><div className={orderPhase === "ready" ? "is-done" : ""}><span>{orderPhase === "ready" ? "✓" : "○"}</span><b>Siap diambil</b></div></div>{orderPhase === "processing" ? <p className="demo-success" role="status">Demo proses pesanan berjalan…</p> : <><div className="pickup-location-card"><Icon name="mapPin" /><div><strong>📍 Titik pickup: {pickupLabel}</strong><span>Pesananmu sudah siap diambil.</span></div></div><button className="primary-button" type="button" onClick={() => latestOrder && openReview(latestOrder.items[0]?.item.id, latestOrder.id)}>Isi Ulasan</button><a className="secondary-button" href={surveyUrl} target="_blank" rel="noopener noreferrer">Isi Kuesioner</a></>}<button className="secondary-button" type="button" onClick={() => { setRows([]); navigate("browse"); }}>Kembali ke beranda</button></>}
     </section></div>}
   </>;
 }

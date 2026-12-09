@@ -1113,6 +1113,15 @@ h3 {
 .demo-checkout-form label { display: grid; gap: 7px; font-weight: 700; }
 .demo-checkout-form input,.demo-checkout-form select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: white; color: var(--color-ink); font-size: 16px; }
 .demo-success { padding: 18px; border: 1px solid var(--cream-200); border-radius: 12px; background: var(--color-tint); font-weight: 700; }
+.order-progress { display: grid; gap: 10px; margin: 20px 0; }
+.order-progress > div { display: flex; align-items: center; gap: 10px; color: var(--color-muted); }
+.order-progress > div.is-active, .order-progress > div.is-done { color: var(--color-brand); }
+.order-progress span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-border); font-size: 13px; }
+.order-progress .is-done span { background: var(--color-brand); color: white; }
+.pickup-location-card { display: flex; align-items: center; gap: 12px; margin: 18px 0; padding: 16px; border: 1px solid var(--cream-200); border-radius: 12px; background: var(--color-tint); }
+.pickup-location-card .icon { flex: 0 0 auto; width: 24px; height: 24px; color: var(--color-brand); }
+.pickup-location-card div { display: grid; gap: 4px; }
+.pickup-location-card span { color: var(--color-muted); font-size: 13px; }
 .demo-sheet > .primary-button { margin-top: 18px; }
 @media (min-width: 700px) { .demo-backdrop { align-items: center; padding: 20px; } .demo-sheet { border-radius: 18px; } }
 @media (max-width: 600px) { .demo-sheet { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); } .demo-detail-photo { height: 180px; } .demo-sheet-footer .primary-button { width: 100%; } .demo-cart-row { align-items: start; } .demo-hero-note { font-size: 14px; } .search-wrap a { padding: 0 12px; } .intro-banner a { grid-column: 2 / -1; font-size: 13px; justify-self: start; } }
