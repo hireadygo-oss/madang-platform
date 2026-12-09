@@ -1122,6 +1122,15 @@ h3 {
 .pickup-location-card .icon { flex: 0 0 auto; width: 24px; height: 24px; color: var(--color-brand); }
 .pickup-location-card div { display: grid; gap: 4px; }
 .pickup-location-card span { color: var(--color-muted); font-size: 13px; }
+.featured-reviews { margin-top: 36px; padding: 28px 0 8px; border-top: 1px solid var(--color-border); }
+.featured-reviews-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.featured-reviews-heading .section-kicker { margin-bottom: 0; }
+.featured-reviews-heading h2 { font-size: 24px; letter-spacing: -0.5px; }
+.featured-reviews-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.featured-review-card { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.featured-review-stars { color: var(--color-brand); letter-spacing: 2px; font-size: 13px; }
+.featured-review-card p { color: var(--color-muted); font-size: 14px; line-height: 1.5; }
+.featured-review-card strong { font-size: 13px; }
 .demo-sheet > .primary-button { margin-top: 18px; }
 @media (min-width: 700px) { .demo-backdrop { align-items: center; padding: 20px; } .demo-sheet { border-radius: 18px; } }
 @media (max-width: 600px) { .demo-sheet { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); } .demo-detail-photo { height: 180px; } .demo-sheet-footer .primary-button { width: 100%; } .demo-cart-row { align-items: start; } .demo-hero-note { font-size: 14px; } .search-wrap a { padding: 0 12px; } .intro-banner a { grid-column: 2 / -1; font-size: 13px; justify-self: start; } }
@@ -1181,6 +1190,9 @@ h3 {
   .menu-discovery { display: grid; gap: 12px; }
   .madang-story { grid-template-columns: 1fr; gap: 10px; padding-block: 36px 32px; }
   .madang-story > p:not(.section-kicker) { font-size: 14px; }
+  .featured-reviews-heading { display: block; }
+  .featured-reviews-heading h2 { margin-top: 6px; }
+  .featured-reviews-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 699px) {
   .v2-header { border-bottom: 0; }
