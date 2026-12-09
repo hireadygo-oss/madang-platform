@@ -1093,6 +1093,9 @@ h3 {
 .demo-sheet h2 { padding-right: 46px; }
 .demo-close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 1px solid var(--color-border); border-radius: 10px; background: white; font-size: 26px; z-index: 1; }
 .demo-close, .checkout-close { display: grid; place-items: center; line-height: 1; padding: 0; }
+.demo-close .icon, .checkout-close .icon { display: block; width: 20px; height: 20px; }
+.demo-close { font-size: 0; }
+.demo-close::before { content: "×"; display: block; font-size: 26px; line-height: 1; }
 .demo-detail-photo { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
 .demo-extras { display: grid; gap: 10px; border: 1px solid var(--color-border); border-radius: 12px; margin: 20px 0; padding: 14px; }
 .demo-extras legend { font-weight: 700; padding: 0 6px; }
@@ -1123,14 +1126,11 @@ h3 {
 .v2-hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 276px; background: var(--color-brand); z-index: 0; }
 .v2-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 430px); align-items: start; gap: 48px; }
 .v2-hero h1 { color: white; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.18; letter-spacing: -0.6px; font-weight: 700; max-width: 14ch; padding-top: 28px; }
-.v2-hero-copy { padding-top: 28px; }
-.v2-hero-copy .section-kicker { color: rgb(255 255 255 / 78%); }
-.v2-hero-supporting { max-width: 30ch; color: rgb(255 255 255 / 84%); font-size: 16px; line-height: 1.5; }
+.v2-hero-copy { padding-top: 48px; }
 .featured-kitchen-card { width: 100%; padding: 14px 14px 18px; background: var(--color-surface); border: 1px solid #eadfd4; border-radius: 16px; box-shadow: 0 10px 28px rgb(31 26 23 / 10%); }
 .featured-kitchen-cover { aspect-ratio: 16 / 10; background: var(--color-tint); border-radius: 12px; overflow: hidden; }
 .featured-kitchen-cover img { width: 100%; height: 100%; object-fit: cover; }
 .featured-kitchen-body { padding: 14px 4px 0; }
-.featured-kitchen-eyebrow { margin: 0 0 8px; color: var(--color-brand); font-size: 11px; font-weight: 800; letter-spacing: .08em; line-height: 1.3; }
 .featured-kitchen-location { display: inline-flex; align-items: center; gap: 6px; color: var(--color-brand); font-size: 13px; font-weight: 650; margin-bottom: 6px; }
 .featured-kitchen-location .icon { width: 15px; height: 15px; }
 .featured-kitchen-body h2 { font-size: 22px; letter-spacing: -0.4px; margin-bottom: 6px; color: var(--color-ink); }
@@ -1156,7 +1156,6 @@ h3 {
 .demo-extras fieldset legend { padding: 0 6px; font-size: 13px; font-weight: 750; }
 .madang-story { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); gap: 12px 48px; align-items: end; padding-block: 56px 48px; }
 .madang-story .section-kicker { grid-column: 1 / -1; margin-bottom: 0; }
-.madang-story h2 { max-width: 18ch; font-size: clamp(28px, 3vw, 38px); }
 .madang-story > p:not(.section-kicker) { max-width: 52ch; color: var(--color-muted); font-size: 15px; }
 .madang-story-steps { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 14px; color: var(--color-brand); font-size: 13px; font-weight: 750; }
 .madang-story-steps b { color: var(--color-muted); font-weight: 500; }
@@ -1164,16 +1163,14 @@ h3 {
   .v2-hero { padding: 24px 0 0; }
   .v2-hero::before { height: 212px; }
   .v2-hero-grid { grid-template-columns: 1fr; gap: 20px; justify-items: center; }
-  .v2-hero-copy { padding-top: 0; text-align: center; }
+  .v2-hero-copy { padding-top: 20px; text-align: center; }
   .v2-hero h1 { font-size: 27px; line-height: 1.24; letter-spacing: -0.4px; font-weight: 700; max-width: 16ch; padding-top: 0; margin-inline: auto; }
-  .v2-hero-supporting { margin-inline: auto; }
   .featured-kitchen-card { max-width: 440px; }
   .v2-content { padding-top: 28px; }
   .v2-menu-section { padding-top: 0; }
   .v2-menu-header h2 { font-size: 24px; }
   .menu-discovery { display: grid; gap: 12px; }
   .madang-story { grid-template-columns: 1fr; gap: 10px; padding-block: 36px 32px; }
-  .madang-story h2 { max-width: 22ch; font-size: 27px; }
   .madang-story > p:not(.section-kicker) { font-size: 14px; }
 }
 @media (max-width: 699px) {

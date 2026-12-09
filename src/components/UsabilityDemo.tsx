@@ -282,21 +282,20 @@ export function UsabilityDemo() {
       <div className="v2-stage">
         <section className="hero v2-hero" aria-labelledby="v2-hero-heading">
           <div className="container v2-hero-grid">
-            <div className="v2-hero-copy"><p className="section-kicker">MADANG</p><h1 id="v2-hero-heading">Makanan rumahan dari dapur sekitar.</h1><p className="v2-hero-supporting">Temukan menu dari dapur rumahan di sekitar kampus.</p></div>
+            <div className="v2-hero-copy"><h1 id="v2-hero-heading">Makanan rumahan dari dapur sekitar.</h1></div>
             <article className="featured-kitchen-card" id="dapur" aria-labelledby="featured-kitchen-heading">
               <div className="featured-kitchen-cover"><img src="/seller/mba-yuna/etalase.jpeg" alt="Etalase menu Dapur Mba Yuna" width="477" height="264" /></div>
               <div className="featured-kitchen-body">
-                <p className="featured-kitchen-eyebrow">KENALAN DENGAN DAPUR PERTAMA DI MADANG</p>
                 <p className="featured-kitchen-location"><Icon name="mapPin" /><span>Pradita University</span></p>
                 <h2 id="featured-kitchen-heading">Dapur Mba Yuna</h2>
-                <p className="featured-kitchen-description">Masakan rumahan yang bisa kamu pesan untuk diambil di kampus.</p>
+                <p className="featured-kitchen-description">Mba Yuna adalah penjual pertama kami.</p>
                 <button className="primary-button featured-kitchen-cta" type="button" onClick={() => setKitchenOpen(true)}>Lihat Dapur &amp; Menu</button>
               </div>
             </article>
           </div>
         </section>
       </div>
-      <section className="madang-story container" aria-labelledby="madang-story-title"><p className="section-kicker">MADANG ITU APA?</p><h2 id="madang-story-title">Makanan rumahan, sekarang lebih gampang dipesan.</h2><p>MADANG mempertemukan kamu dengan dapur rumahan di sekitar kampus. Pilih menu yang kamu mau, atur pesanan, lalu ambil di titik pickup yang tersedia.</p><div className="madang-story-steps" aria-label="Alur MADANG"><span>Pilih dari dapurnya</span><b aria-hidden="true">→</b><span>Pesan lebih teratur</span><b aria-hidden="true">→</b><span>Ambil di kampus</span></div></section>
+      <section className="madang-story container" aria-labelledby="madang-story-title"><p className="section-kicker">MADANG ITU APA?</p><p id="madang-story-title">MADANG mempertemukan kamu dengan dapur rumahan di sekitar kampus. Pilih menu yang kamu mau, atur pesanan, lalu ambil di titik pickup yang tersedia.</p><div className="madang-story-steps" aria-label="Alur MADANG"><span>Pilih dari dapurnya</span><b aria-hidden="true">→</b><span>Pesan lebih teratur</span><b aria-hidden="true">→</b><span>Ambil di kampus</span></div></section>
       <div className="container content v2-content">
         <section className="menu-section v2-menu-section" id="menu" aria-labelledby="menu-heading">
           <div className="v2-menu-header"><h2 id="menu-heading" tabIndex={-1}>Mau makan apa?</h2><span className="menu-counter" role="status">{visible.length} menu</span></div>
