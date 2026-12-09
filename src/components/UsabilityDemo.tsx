@@ -282,9 +282,9 @@ export function UsabilityDemo() {
       <div className="v2-stage">
         <section className="hero v2-hero" aria-labelledby="v2-hero-heading">
           <div className="container v2-hero-grid">
-            <h1 id="v2-hero-heading">Perkenalkan dapur pertama kami.</h1>
+            <div className="v2-hero-copy"><p className="section-kicker">MADANG</p><h1 id="v2-hero-heading">Makanan rumahan dari dapur sekitar.</h1><p className="v2-hero-supporting">Temukan menu dari dapur rumahan di sekitar kampus.</p></div>
             <article className="featured-kitchen-card" id="dapur" aria-labelledby="featured-kitchen-heading">
-              <div className="featured-kitchen-cover"><img src="/menu/nasi-uduk.png" alt="Hidangan rumahan Dapur Mba Yuna" width="477" height="264" /></div>
+              <div className="featured-kitchen-cover"><img src="/seller/mba-yuna/etalase.jpeg" alt="Etalase menu Dapur Mba Yuna" width="477" height="264" /></div>
               <div className="featured-kitchen-body">
                 <p className="featured-kitchen-location"><Icon name="mapPin" /><span>Pradita University</span></p>
                 <h2 id="featured-kitchen-heading">Dapur Mba Yuna</h2>
@@ -299,10 +299,10 @@ export function UsabilityDemo() {
       <div className="container content v2-content">
         <section className="menu-section v2-menu-section" id="menu" aria-labelledby="menu-heading">
           <div className="v2-menu-header"><h2 id="menu-heading" tabIndex={-1}>Mau makan apa?</h2><span className="menu-counter" role="status">{visible.length} menu</span></div>
-          <div className="menu-discovery"><form className="search-wrap menu-search-wrap" role="search" onSubmit={handleSearchSubmit}><Icon name="search"/><label className="sr-only" htmlFor="menu-search">Cari makanan</label><input ref={searchInputRef} id="menu-search" type="search" enterKeyHint="search" autoComplete="off" placeholder="Cari nasi uduk, lontong sayur…" value={search} onChange={(event) => setSearch(event.target.value)} /><button type="submit">Cari</button></form>
-            <div className="category-pills menu-category-pills" role="group" aria-label="Kategori makanan">{categories.map((option) => <button key={option} type="button" className="category-pill" aria-pressed={category === option} onClick={() => setCategory(option)}>{option}</button>)}</div>
+          <div className="menu-discovery"><form className="search-wrap menu-search-wrap" role="search" onSubmit={handleSearchSubmit}><Icon name="search"/><label className="sr-only" htmlFor="menu-search">Cari makanan</label><input ref={searchInputRef} id="menu-search" type="search" enterKeyHint="search" autoComplete="off" placeholder="Cari makanan…" value={search} onChange={(event) => setSearch(event.target.value)} /><button type="submit">Cari</button></form>
+            <div className="category-pills menu-category-pills" role="group" aria-label="Kategori makanan">{categories.map((option) => <button key={option} type="button" className="category-pill" aria-pressed={category === option} onClick={() => setCategory(option)}>{option === "Makanan Berat" ? "Menu Utama" : option}</button>)}</div>
           </div>
-          <div className="menu-grid">{visible.map((item: Menu) => <article className="food-card" key={item.id}><div className="food-photo">{item.image ? <img src={item.image} alt={item.name} width="477" height="264" /> : <div className="photo-placeholder" aria-label={`Foto ${item.name} belum tersedia`}>Foto menu segera hadir</div>}</div><div className="food-card-body"><p className="food-type">{item.category}</p><h3>{item.name}</h3><strong className="food-price">{formatRupiah(item.price)} <span>/ porsi</span></strong><p className="food-description">{item.description}</p><button className="add-button" type="button" onClick={() => showDetail(item)}>Lihat detail dan pilih</button></div></article>)}</div>
+          <div className="menu-grid">{visible.map((item: Menu) => <article className="food-card" key={item.id}><div className="food-photo">{item.image ? <img src={item.image} alt={item.name} width="477" height="264" /> : <div className="photo-placeholder" aria-label={`Foto ${item.name} belum tersedia`}>Foto menu segera hadir</div>}</div><div className="food-card-body"><p className="food-type">{item.category === "Makanan Berat" ? "Menu Utama" : item.category}</p><div className="food-card-heading"><h3>{item.name}</h3><strong className="food-price">{formatRupiah(item.price)} <span>/ porsi</span></strong></div><button className="add-button" type="button" onClick={() => showDetail(item)} aria-label={`Pilih ${item.name}`}><Icon name="bag" /></button></div></article>)}</div>
           {visible.length === 0 && <div className="no-results"><h3>Belum ketemu menunya</h3><p>Coba kata kunci atau kategori lain.</p><button className="primary-button" onClick={() => { setSearch(""); setCategory("Semua"); }}>Tampilkan semua menu</button></div>}
           <p className="preview-disclaimer">Katalog dan harga untuk pengujian. Tidak ada pesanan nyata.</p>
         </section>
