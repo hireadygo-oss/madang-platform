@@ -286,9 +286,10 @@ export function UsabilityDemo() {
             <article className="featured-kitchen-card" id="dapur" aria-labelledby="featured-kitchen-heading">
               <div className="featured-kitchen-cover"><img src="/seller/mba-yuna/etalase.jpeg" alt="Etalase menu Dapur Mba Yuna" width="477" height="264" /></div>
               <div className="featured-kitchen-body">
+                <p className="featured-kitchen-eyebrow">KENALAN DENGAN DAPUR PERTAMA DI MADANG</p>
                 <p className="featured-kitchen-location"><Icon name="mapPin" /><span>Pradita University</span></p>
                 <h2 id="featured-kitchen-heading">Dapur Mba Yuna</h2>
-                <p className="featured-kitchen-description">Aneka masakan rumahan yang bisa kamu pesan untuk diambil di kampus.</p>
+                <p className="featured-kitchen-description">Masakan rumahan yang bisa kamu pesan untuk diambil di kampus.</p>
                 <button className="primary-button featured-kitchen-cta" type="button" onClick={() => setKitchenOpen(true)}>Lihat Dapur &amp; Menu</button>
               </div>
             </article>
