@@ -23,14 +23,6 @@ const customizationGroups = [
   { label: "Gorengan", ids: ["bakwan-sayur", "tahu-isi-sayur", "tempe-goreng"] },
 ];
 const surveyUrl = "https://docs.google.com/forms/d/e/1FAIpQLSe2JXoY5oUzAkJpuqpaxO4FrW-wQ3trV5MUMs2TbxJqWXPy9g/viewform";
-const mascotFrames = [
-  "/mascot/madang-bite-01.png",
-  "/mascot/madang-bite-02.png",
-  "/mascot/madang-bite-03.png",
-  "/mascot/madang-bite-04.png",
-  "/mascot/madang-bite-06.png",
-  "/mascot/madang-bite-07.png",
-];
 
 function rowPrice(row: Row) {
   return (row.item.price + extras.filter((extra) => row.addons.includes(extra.id)).reduce((sum, extra) => sum + extra.price, 0)) * row.quantity;
@@ -60,7 +52,6 @@ export function UsabilityDemo() {
   const [reviewOrderId, setReviewOrderId] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
-  const [mascotFrame, setMascotFrame] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const pendingDetailPopRef = useRef(false);
   const queuedStepRef = useRef<"browse" | "cart" | "checkout" | "done" | null>(null);
@@ -76,27 +67,6 @@ export function UsabilityDemo() {
   const savedItems = menuItems.filter((item: Menu) => savedIds.includes(item.id));
   const orderedProductIds = new Set(eligibleProducts.map(({ item }) => item.id));
 
-  useEffect(() => {
-    mascotFrames.forEach((src) => { const image = new Image(); image.src = src; });
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateFrame = () => {
-      if (reduceMotion.matches) { setMascotFrame(0); return; }
-      const stage = document.querySelector<HTMLElement>(".mascot-scroll-stage");
-      if (!stage) return;
-      const range = Math.max(1, stage.offsetHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, (window.scrollY - stage.offsetTop) / range));
-      setMascotFrame(Math.min(mascotFrames.length - 1, Math.floor(progress * mascotFrames.length)));
-    };
-    updateFrame();
-    window.addEventListener("scroll", updateFrame, { passive: true });
-    window.addEventListener("resize", updateFrame);
-    reduceMotion.addEventListener?.("change", updateFrame);
-    return () => {
-      window.removeEventListener("scroll", updateFrame);
-      window.removeEventListener("resize", updateFrame);
-      reduceMotion.removeEventListener?.("change", updateFrame);
-    };
-  }, []);
 
   useEffect(() => {
     const onBack = (event: PopStateEvent) => {
@@ -309,18 +279,22 @@ export function UsabilityDemo() {
       <button className="cart-top" type="button" onClick={() => navigate("cart")} aria-label={`Buka keranjang, ${count} item`}><Icon name="bag"/><span className="cart-label">Keranjang</span><span className="cart-count">{count}</span></button>
     </div></header>
     <main>
-      <div className="v2-stage mascot-scroll-stage">
-        <section className="hero v2-hero mascot-scroll-hero" aria-labelledby="v2-hero-heading">
+      <div className="v2-stage">
+        <section className="hero v2-hero" aria-labelledby="v2-hero-heading">
           <div className="container v2-hero-grid">
-            <div className="mascot-hero-copy"><p className="section-kicker">MADANG</p><h1 id="v2-hero-heading">Perkenalkan dapur pertama kami.</h1><p className="mascot-scroll-hint">Scroll untuk melihat maskot MADANG menggigit.</p></div>
-            <div className="mascot-frame-wrap" aria-label="Maskot MADANG animasi scroll"><img className="mascot-frame" src={mascotFrames[mascotFrame]} alt="Maskot MADANG" width="640" height="640" /></div>
+            <h1 id="v2-hero-heading">Perkenalkan dapur pertama kami.</h1>
+            <article className="featured-kitchen-card" id="dapur" aria-labelledby="featured-kitchen-heading">
+              <div className="featured-kitchen-cover"><img src="/menu/nasi-uduk.png" alt="Hidangan rumahan Dapur Mba Yuna" width="477" height="264" /></div>
+              <div className="featured-kitchen-body">
+                <p className="featured-kitchen-location"><Icon name="mapPin" /><span>Pradita University</span></p>
+                <h2 id="featured-kitchen-heading">Dapur Mba Yuna</h2>
+                <p className="featured-kitchen-description">Aneka masakan rumahan yang bisa kamu pesan untuk diambil di kampus.</p>
+                <button className="primary-button featured-kitchen-cta" type="button" onClick={() => setKitchenOpen(true)}>Lihat Dapur &amp; Menu</button>
+              </div>
+            </article>
           </div>
         </section>
       </div>
-      <article className="featured-kitchen-card featured-kitchen-after-hero container" id="dapur" aria-labelledby="featured-kitchen-heading">
-        <div className="featured-kitchen-cover"><img src="/menu/nasi-uduk.png" alt="Hidangan rumahan Dapur Mba Yuna" width="477" height="264" /></div>
-        <div className="featured-kitchen-body"><p className="featured-kitchen-location"><Icon name="mapPin" /><span>Pradita University</span></p><h2 id="featured-kitchen-heading">Dapur Mba Yuna</h2><p className="featured-kitchen-description">Aneka masakan rumahan yang bisa kamu pesan untuk diambil di kampus.</p><button className="primary-button featured-kitchen-cta" type="button" onClick={() => setKitchenOpen(true)}>Lihat Dapur &amp; Menu</button></div>
-      </article>
       <section className="madang-story container" aria-labelledby="madang-story-title"><p className="section-kicker">MADANG ITU APA?</p><h2 id="madang-story-title">Makanan rumahan, sekarang lebih gampang dipesan.</h2><p>MADANG mempertemukan kamu dengan dapur rumahan di sekitar kampus. Pilih menu yang kamu mau, atur pesanan, lalu ambil di titik pickup yang tersedia.</p><div className="madang-story-steps" aria-label="Alur MADANG"><span>Pilih dari dapurnya</span><b aria-hidden="true">→</b><span>Pesan lebih teratur</span><b aria-hidden="true">→</b><span>Ambil di kampus</span></div></section>
       <div className="container content v2-content">
         <section className="menu-section v2-menu-section" id="menu" aria-labelledby="menu-heading">

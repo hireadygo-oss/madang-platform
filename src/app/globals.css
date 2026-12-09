@@ -1119,15 +1119,6 @@ h3 {
 .top-nav-item { display: inline-flex; align-items: center; min-height: 48px; border: 0; background: transparent; padding: 0 4px; font-size: 14px; font-weight: 650; color: var(--color-ink); }
 .top-nav-item:hover, .top-nav-item[aria-current="page"] { color: var(--color-brand); }
 .v2-hero { position: relative; background: transparent; padding: 32px 0 8px; color: inherit; }
-.mascot-scroll-stage { height: 145vh; position: relative; }
-.mascot-scroll-hero { position: sticky; top: 0; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
-.mascot-scroll-hero .v2-hero-grid { width: 100%; align-items: center; }
-.mascot-hero-copy { position: relative; z-index: 1; }
-.mascot-hero-copy .section-kicker { color: rgb(255 255 255 / 78%); }
-.mascot-scroll-hint { max-width: 28ch; color: rgb(255 255 255 / 82%); font-size: 14px; }
-.mascot-frame-wrap { position: relative; z-index: 1; width: min(42vw, 480px); aspect-ratio: 1; display: grid; place-items: center; }
-.mascot-frame { display: block; width: 100%; height: 100%; object-fit: contain; }
-.featured-kitchen-after-hero { max-width: 720px; margin-block: 0 24px; }
 .v2-hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 276px; background: var(--color-brand); z-index: 0; }
 .v2-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 430px); align-items: start; gap: 48px; }
 .v2-hero h1 { color: white; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.18; letter-spacing: -1px; max-width: 14ch; padding-top: 28px; }
@@ -1165,11 +1156,6 @@ h3 {
   .v2-hero { padding: 24px 0 0; }
   .v2-hero::before { height: 212px; }
   .v2-hero-grid { grid-template-columns: 1fr; gap: 20px; justify-items: center; }
-  .mascot-scroll-stage { height: 150vh; }
-  .mascot-scroll-hero { min-height: 100svh; }
-  .mascot-hero-copy { text-align: center; }
-  .mascot-frame-wrap { width: min(78vw, 360px); }
-  .mascot-scroll-hint { margin-inline: auto; }
   .v2-hero h1 { text-align: center; font-size: 27px; line-height: 1.24; letter-spacing: -0.6px; max-width: 16ch; padding-top: 0; margin-inline: auto; }
   .featured-kitchen-card { max-width: 440px; }
   .v2-content { padding-top: 28px; }
