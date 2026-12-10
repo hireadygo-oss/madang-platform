@@ -72,21 +72,25 @@
 **Files:**
 - Create: `src/features/catalog/types.ts`
 - Create: `src/features/catalog/data.ts`
+- Create: `src/features/catalog/repository.ts`
+- Create: forward-only migration for `sellers`, `seller_memberships`, and `menu_items`
 - Modify: `src/lib/catalog.js`
 - Modify: `src/lib/demo-catalog.js`
 - Test: existing catalog tests and new `tests/unit/catalog.test.mjs`
 
 **Interfaces:**
-- Produces `getActiveMenuItems(): MenuItem[]`, `getActiveSellers(): SellerSummary[]`, `findMenuItem(id: string): MenuItem | undefined`, and `filterMenuItems(items, category, query): MenuItem[]`.
+- Produces `getPublicCatalog(): Promise<{ sellers: SellerSummary[]; menuItems: MenuItem[] }>` in `src/features/catalog/repository.ts`, plus pure `findMenuItem(items: MenuItem[], id: string): MenuItem | undefined` and `filterMenuItems(items, category, query): MenuItem[]` helpers.
 - `MenuItem` includes stable `id`, `sellerId`, `name`, `category`, `priceIdr`, `description`, `image`, `available`, and `compatibleAddOnIds`.
+- `sellers` stores seller identity, slug, display name, campus/location, and active state; `seller_memberships` maps authenticated users to seller IDs and roles; `menu_items` stores the seller-owned catalog. Seed only Dapur Mba Yuna as active.
 - Existing order service will consume `findMenuItem`; UI will consume typed menu data.
 
 - [ ] **Step 1: Capture current behavior in tests.** Assert the five existing MVP menu IDs/prices and the twelve research-demo menu IDs/prices independently.
 - [ ] **Step 2: Run catalog tests and confirm the new parity assertions fail only for the unimplemented shared interface.** Run `npm test`.
-- [ ] **Step 3: Add canonical typed catalog data.** Preserve the actual current menu IDs and prices; mark only Dapur Mba Yuna active. Keep research-demo-only catalog differences behind an explicit adapter, not a second production source of truth.
-- [ ] **Step 4: Migrate catalog helpers.** Implement the four interfaces above and retain a compatibility export until all consumers are migrated.
-- [ ] **Step 5: Verify.** Run `npm test` and `npm run typecheck`; assert both legacy catalog consumers render the expected items.
-- [ ] **Step 6: Commit.** `refactor: consolidate MADANG catalog source`.
+- [ ] **Step 3: Add the seller/catalog migration.** Create `sellers`, `seller_memberships`, and `menu_items` with foreign keys, unique slugs, price checks, active flags, and read policies that expose active public catalog data only. Seed Dapur Mba Yuna and the verified production menu; do not seed research-only variants as production menu items.
+- [ ] **Step 4: Add canonical typed catalog data and repository.** Preserve actual production menu IDs and prices; implement `getPublicCatalog()` and pure filtering helpers. Keep research-demo-only catalog differences behind an explicit adapter, not a second production source of truth.
+- [ ] **Step 5: Migrate catalog helpers.** Retain compatibility exports until all consumers are migrated; map legacy `seller_user_id` order ownership to the new seller record in a forward-only migration.
+- [ ] **Step 6: Verify.** Run `npm test` and `npm run typecheck`; test public reads of active catalog, ensure inactive sellers are not presented as orderable, and verify seller membership isolation.
+- [ ] **Step 7: Commit.** `refactor: consolidate MADANG catalog source`.
 
 ### Task 2: Build shared design tokens and marketplace shell
 
@@ -220,12 +224,13 @@
 
 **Interfaces:**
 - `requireSeller(): Promise<AuthenticatedSeller | null>` returns the authenticated seller identity and active seller record.
-- Every order list query includes `seller_id = authenticatedSeller.id`.
+- `AuthenticatedSeller` is `{ id: string; authUserId: string; role: "owner" | "staff" }`.
+- Every order list query includes `seller_id = authenticatedSeller.id`; add/backfill `orders.seller_id` as a foreign key to `sellers` while retaining the legacy `seller_user_id` column until verified migration parity.
 - Status update is compare-and-set from the current state to exactly the next allowed state.
 
 - [ ] **Step 1: Add failing authorization tests.** Unauthenticated user gets 401; seller A cannot read/update seller B's order; invalid transition gets 409.
-- [ ] **Step 2: Remove the hardcoded seller UUID dependency from new policy logic.** Resolve seller membership server-side; retain a single-seller allow-list only as an explicit transitional configuration if the existing deployment requires it.
-- [ ] **Step 3: Scope seller list and mutation queries.** Add explicit seller filters even when service-role client is used.
+- [ ] **Step 2: Remove the hardcoded seller UUID dependency from new policy logic.** Resolve `seller_memberships` for the authenticated Supabase user; do not accept seller ID from request body/query as authority.
+- [ ] **Step 3: Scope seller list and mutation queries.** Filter by `orders.seller_id = authenticatedSeller.id` even when service-role client is used; use the membership relation in RLS.
 - [ ] **Step 4: Keep atomic transition behavior.** Ensure concurrent requests cannot skip or duplicate status transitions; write an audit event for each successful state change if the schema supports it.
 - [ ] **Step 5: Improve seller order UI.** Group by status, show pickup location, customer note, line-level add-ons and payment simulation status; do not expose more customer data than operationally necessary.
 - [ ] **Step 6: Verify.** Run API and browser tests using two test seller identities; verify seller login/logout and session expiry.
