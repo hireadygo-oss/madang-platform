@@ -54,8 +54,8 @@
 - `src/features/catalog/types.ts`: shared `MenuItem`, `SellerSummary`, `CampusLocation`, `MenuCategory` types.
 - `src/features/catalog/data.ts`: canonical server-owned catalog and active seller/campus data.
 - `src/features/cart/types.ts`: `CartLine` and customization contracts.
-- `src/features/cart/pricing.ts`: pure client-safe display calculations; no authoritative pricing.
-- `src/features/orders/rules.ts`: cut-off, capacity and pickup validation pure functions.
+- `src/features/cart/pricing.js`: pure client-safe display calculations; no authoritative pricing.
+- `src/features/orders/rules.js`: cut-off, capacity and pickup validation pure functions, kept JavaScript/JSDoc so the existing Node test runner can import it without a new TypeScript runtime.
 - `src/features/orders/service.ts`: server-side order orchestration and persistence boundary.
 - `src/components/marketplace/*`: header, hero, seller card, category filter, menu card and responsive navigation.
 - `src/app/explore/page.tsx`: searchable/filterable marketplace discovery.
@@ -76,18 +76,18 @@
 - Create: forward-only migration for `sellers`, `seller_memberships`, and `menu_items`
 - Modify: `src/lib/catalog.js`
 - Modify: `src/lib/demo-catalog.js`
-- Test: existing catalog tests and new `tests/unit/catalog.test.mjs`
+- Test: extend `tests/catalog.test.mjs`; add `tests/unit/catalog.test.mjs` only for pure `.js` helpers
 
 **Interfaces:**
-- Produces `getPublicCatalog(): Promise<{ sellers: SellerSummary[]; menuItems: MenuItem[] }>` in `src/features/catalog/repository.ts`, plus pure `findMenuItem(items: MenuItem[], id: string): MenuItem | undefined` and `filterMenuItems(items, category, query): MenuItem[]` helpers.
+- Produces `getPublicCatalog(): Promise<{ sellers: SellerSummary[]; menuItems: MenuItem[] }>` in `src/features/catalog/repository.ts`; pure `findMenuItem` and `filterMenuItems` helpers live in `src/features/catalog/filter.js` and are imported by Node tests.
 - `MenuItem` includes stable `id`, `sellerId`, `name`, `category`, `priceIdr`, `description`, `image`, `available`, and `compatibleAddOnIds`.
 - `sellers` stores seller identity, slug, display name, campus/location, and active state; `seller_memberships` maps authenticated users to seller IDs and roles; `menu_items` stores the seller-owned catalog. Seed only Dapur Mba Yuna as active.
 - Existing order service will consume `findMenuItem`; UI will consume typed menu data.
 
 - [ ] **Step 1: Capture current behavior in tests.** Assert the five existing MVP menu IDs/prices and the twelve research-demo menu IDs/prices independently.
-- [ ] **Step 2: Run catalog tests and confirm the new parity assertions fail only for the unimplemented shared interface.** Run `npm test`.
+- [ ] **Step 2: Run the Node catalog tests and confirm the parity assertions fail for the missing pure helper/data mapping.** Run `npm test`; do not import TypeScript-only modules from `.mjs` tests because the current test script is plain `node --test`.
 - [ ] **Step 3: Add the seller/catalog migration.** Create `sellers`, `seller_memberships`, and `menu_items` with foreign keys, unique slugs, price checks, active flags, and read policies that expose active public catalog data only. Seed Dapur Mba Yuna and the verified production menu; do not seed research-only variants as production menu items.
-- [ ] **Step 4: Add canonical typed catalog data and repository.** Preserve actual production menu IDs and prices; implement `getPublicCatalog()` and pure filtering helpers. Keep research-demo-only catalog differences behind an explicit adapter, not a second production source of truth.
+- [ ] **Step 4: Add canonical typed catalog data and repository.** Preserve actual production menu IDs and prices; implement `getPublicCatalog()` in TypeScript and pure filtering helpers in JavaScript/JSDoc. Keep research-demo-only catalog differences behind an explicit adapter, not a second production source of truth.
 - [ ] **Step 5: Migrate catalog helpers.** Retain compatibility exports until all consumers are migrated; map legacy `seller_user_id` order ownership to the new seller record in a forward-only migration.
 - [ ] **Step 6: Verify.** Run `npm test` and `npm run typecheck`; test public reads of active catalog, ensure inactive sellers are not presented as orderable, and verify seller membership isolation.
 - [ ] **Step 7: Commit.** `refactor: consolidate MADANG catalog source`.
@@ -142,7 +142,7 @@
 
 **Files:**
 - Create: `src/features/cart/types.ts`
-- Create: `src/features/cart/pricing.ts`
+- Create: `src/features/cart/pricing.js`
 - Create: `src/app/cart/page.tsx`
 - Create: `src/app/checkout/page.tsx`
 - Modify: `src/components/FoodCard.tsx` or replace with `MenuCard.tsx`
@@ -152,7 +152,7 @@
 
 **Interfaces:**
 - `CartLine = { lineId: string; menuId: string; quantity: number; addOnIds: string[]; note?: string }`.
-- `calculateDisplaySubtotal(lines, catalog): number` is display-only.
+- `calculateDisplaySubtotal(lines, catalog): number` in `pricing.js` is display-only.
 - Add-ons belong to an individual cart line, not one global checkout-level array.
 - Checkout submits `{ customerName, whatsapp, pickupLocation, note, paymentMethod, items: [{ menuId, quantity, addons }] }` to `POST /api/orders`.
 
@@ -167,23 +167,22 @@
 ### Task 5: Harden order domain, cut-off, capacity and persistence
 
 **Files:**
-- Create: `src/features/orders/rules.ts`
+- Create: `src/features/orders/rules.js`
 - Create: `src/features/orders/service.ts`
 - Modify: `src/lib/orders.ts`
 - Modify: `src/app/api/orders/route.ts`
 - Create: forward-only migration under `supabase/migrations/`
-- Test: `tests/unit/orders.test.mjs`, `tests/api/orders.test.mjs`
+- Test: `tests/orders.test.mjs` (pure `.js` rules), `tests/api/orders.test.mjs` (route/service integration)
 
 **Interfaces:**
-- `isWithinOrderingWindow(now: Date, timezone: "Asia/Jakarta"): boolean`.
-- `validatePickupLocation(value: string): PickupLocation`.
-- `calculateOrder(lines, catalog): PricedOrder`.
+- `resolveServiceDate(now: Date): string` and `isWithinOrderingWindow(now: Date): boolean` in `rules.js`; ordering closes at 07:30 Asia/Jakarta and orders after the cut-off roll to the next service date.
+- `validatePickupLocation(value: string): PickupLocation` and `calculateOrder(lines, catalog): PricedOrder` in `rules.js`.
 - `createOrder(input, repository): Promise<CreatedOrder>`.
 - API response remains `{ order, trackingToken }` with HTTP 201; token is returned once only.
 
 - [ ] **Step 1: Add failing tests for price recomputation, invalid IDs, duplicate/invalid add-ons, cut-off boundary, daily 30-portion capacity, and pickup allow-list.**
 - [ ] **Step 2: Run unit tests and confirm the expected failures.**
-- [ ] **Step 3: Implement pure business rules.** Cut-off uses Asia/Jakarta, with 07:30 WIB as the boundary; capacity counts portions, not order rows.
+- [ ] **Step 3: Implement pure business rules in `rules.js`.** Cut-off uses Asia/Jakarta; 07:30:00 WIB is closed, and orders after cut-off resolve to the next service date. Capacity counts portions, not order rows.
 - [ ] **Step 4: Implement a transactional persistence boundary.** Order and order-item insertion must commit or roll back together. Use a Postgres function/RPC or another transaction-capable server-side mechanism; do not rely on two independent REST inserts plus best-effort cleanup.
 - [ ] **Step 5: Add additive migration.** Include only required constraints/indexes/RPC for transactional creation and capacity reservation. Do not edit the historical migration or hardcode a seller UUID into new policy logic.
 - [ ] **Step 6: Enforce server-owned seller, catalog price, total and payment status.** Payment remains `simulation`; no endpoint may mark a payment verified from a client action.
